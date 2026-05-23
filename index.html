@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>絵コンテメーカー</title>
+<meta name="description" content="日本のアニメ・映像業界の標準フォーマットに対応した絵コンテ作成ツール。デジタル入力と印刷用の空白用紙、両モード対応。">
+<meta property="og:title" content="絵コンテメーカー">
+<meta property="og:description" content="アニメ・CM・Vlog対応の絵コンテ作成ツール">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231F4E78'/%3E%3Crect x='15' y='25' width='35' height='25' fill='%23fff' rx='2'/%3E%3Crect x='55' y='25' width='30' height='25' fill='%23fff' rx='2'/%3E%3Crect x='15' y='58' width='35' height='17' fill='%23fff' rx='2'/%3E%3Crect x='55' y='58' width='30' height='17' fill='%23fff' rx='2'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/[email protected]/dist/tabler-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-icon"><i class="ti ti-layout-board" aria-hidden="true"></i></span>
+      <h1>絵コンテメーカー</h1>
+    </div>
+    <div class="header-meta">
+      <span id="autosave-status">自動保存</span>
+    </div>
+  </div>
+</header>
+
+<main class="app-main">
+  <div class="sb-grid">
+
+    <!-- 左パネル：設定 -->
+    <aside class="sb-panel" aria-label="設定パネル">
+
+      <div class="sb-projects">
+        <select id="project-select" aria-label="プロジェクト切替"></select>
+        <button id="new-project" title="新規プロジェクト" class="sb-icon-btn"><i class="ti ti-plus" aria-hidden="true"></i></button>
+        <button id="del-project" title="削除" class="sb-icon-btn"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div>
+
+      <div class="sb-mode-tabs" role="tablist">
+        <button class="sb-mode-tab active" data-mode="digital" role="tab">デジタル入力</button>
+        <button class="sb-mode-tab" data-mode="print" role="tab">印刷用空白</button>
+      </div>
+
+      <div class="sb-row">
+        <label>業種プリセット</label>
+        <select id="preset">
+          <option value="anime_tv">アニメ TV</option>
+          <option value="anime_movie">アニメ 劇場版</option>
+          <option value="live_cm">実写CM・広告</option>
+          <option value="vlog">Vlog / YouTube</option>
+          <option value="manga">漫画ネーム</option>
+          <option value="custom">カスタム</option>
+        </select>
+      </div>
+
+      <div class="sb-row">
+        <label>タイトル</label>
+        <input type="text" id="title" placeholder="作品タイトル">
+      </div>
+      <div class="sb-row">
+        <label>話数 / 案件名</label>
+        <input type="text" id="subtitle" placeholder="第1話 / 案件A">
+      </div>
+
+      <div class="sb-divider"></div>
+
+      <div class="sb-row-grid">
+        <div class="sb-row">
+          <label>用紙</label>
+          <select id="orientation">
+            <option value="portrait">A4 縦</option>
+            <option value="landscape">A4 横</option>
+          </select>
+        </div>
+        <div class="sb-row">
+          <label>コマ数/頁</label>
+          <select id="cuts-per-page">
+            <option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sb-row-grid">
+        <div class="sb-row">
+          <label>画面比率</label>
+          <select id="ratio">
+            <option value="16:9" selected>16:9</option>
+            <option value="4:3">4:3</option>
+            <option value="9:16">9:16</option>
+            <option value="1:1">1:1</option>
+            <option value="2.39:1">シネスコ</option>
+            <option value="3:4">3:4</option>
+          </select>
+        </div>
+        <div class="sb-row">
+          <label>fps</label>
+          <select id="fps">
+            <option>24</option><option selected>30</option><option>60</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sb-row">
+        <label>時間表記</label>
+        <select id="time-format">
+          <option value="sec_frame" selected>秒+F（例: 3+15）</option>
+          <option value="sec">秒のみ（例: 3秒）</option>
+        </select>
+      </div>
+
+      <div class="sb-divider"></div>
+
+      <label class="sb-section-label">含める項目</label>
+      <div class="sb-checks">
+        <label><input type="checkbox" id="opt-scene" checked> シーン番号</label>
+        <label><input type="checkbox" id="opt-action" checked> 内容（ト書き）</label>
+        <label><input type="checkbox" id="opt-dialogue" checked> セリフ・SE</label>
+        <label><input type="checkbox" id="opt-camera"> カメラワーク</label>
+        <label><input type="checkbox" id="opt-time" checked> 時間</label>
+        <label><input type="checkbox" id="opt-total" checked> Total欄</label>
+        <label><input type="checkbox" id="opt-tvsafe"> TVセーフフレーム</label>
+        <label><input type="checkbox" id="opt-grid"> パースグリッド</label>
+        <label><input type="checkbox" id="opt-pagenum" checked> ページ番号</label>
+      </div>
+
+      <div class="sb-divider"></div>
+
+      <div class="sb-row">
+        <label>担当・スタッフ欄</label>
+        <input type="text" id="staff" placeholder="絵コンテ：">
+      </div>
+      <div class="sb-row">
+        <label>フッター</label>
+        <input type="text" id="footer" placeholder="©Studio Name">
+      </div>
+
+    </aside>
+
+    <!-- 中央：エディタ -->
+    <section class="sb-editor" aria-label="エディタ">
+      <div class="sb-toolbar">
+        <button id="add-cut" class="sb-btn-primary"><i class="ti ti-plus" aria-hidden="true"></i> コマを追加</button>
+        <div class="sb-toolbar-spacer"></div>
+        <button id="export-pdf"><i class="ti ti-file-type-pdf" aria-hidden="true"></i> PDF</button>
+        <button id="export-xlsx"><i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Excel</button>
+        <button id="export-json"><i class="ti ti-code" aria-hidden="true"></i> JSON</button>
+      </div>
+
+      <div id="editor-section">
+        <div id="cuts-list"></div>
+        <div id="print-mode-msg" class="sb-print-msg">
+          <i class="ti ti-printer" aria-hidden="true"></i>
+          <div>
+            <strong>印刷モード</strong>
+            <p>空の絵コンテ用紙としてPDFを出力できます。<br>右のプレビューで仕上がりを確認し、上の「PDF」ボタンでダウンロードしてください。</p>
+          </div>
+        </div>
+      </div>
+
+      <p id="status" class="sb-status"></p>
+    </section>
+
+    <!-- 右：プレビュー -->
+    <aside class="sb-preview-side" aria-label="プレビュー">
+      <div class="sb-preview-header">
+        <span>A4プレビュー</span>
+        <div class="sb-preview-nav">
+          <button id="prev-page" class="sb-icon-btn"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+          <span id="page-info">1 / 1</span>
+          <button id="next-page" class="sb-icon-btn"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div class="sb-preview-container">
+        <div id="preview" class="sb-preview-paper"></div>
+      </div>
+    </aside>
+
+  </div>
+
+  <footer class="app-footer">
+    <p>絵コンテメーカー · データはお使いのブラウザに自動保存されます · <a href="https://github.com" target="_blank" rel="noopener">フィードバック</a></p>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
